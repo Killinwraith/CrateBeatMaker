@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Crate</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; worker-src blob:; media-src 'self' blob:; img-src 'self' data: blob:; connect-src 'self' blob:; object-src 'none'; base-uri 'none'">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="crate.css">
+</head>
+<body>
+<header>
+  <div class="row"><h1><svg width="20" height="18"><path d="M1 3h18v12a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2z" fill="#7fa8ff"/><path d="M5 0v9M10 0v9M15 0v9" stroke="#ffe08a" stroke-width="2.4"/></svg>Crate</h1><button id="undo">Undo</button><button id="redo">Redo</button></div>
+  <input id="name" type="text" aria-label="Song name" maxlength="40">
+  <div class="row end"><select id="tmpl" aria-label="Start from a style"><option value="">New song from…</option><option value="boom">Boom bap</option><option value="trap">Trap</option><option value="lofi">Lo-fi</option><option value="blank">Blank</option></select><button id="file">Project</button><button id="export">Export</button></div>
+  <div class="row"><div class="pill"><label class="num">Tempo <input id="bpm" type="number" min="50" max="200"></label><label class="num">Swing <input id="swing" type="range" min="50" max="72"><b id="swingv"></b></label></div></div>
+  <div class="pill">
+    <button id="home" aria-label="Back to the start"><svg width="16" height="16"><path d="M3 2v12M14 2L5 8l9 6z" fill="currentColor" stroke="currentColor"/></svg></button>
+    <button id="play" aria-label="Play"></button>
+    <button id="rec" aria-label="Record what you play" aria-pressed="false" title="Record pads and keys into the song"><svg width="16" height="16"><circle cx="8" cy="8" r="7" fill="#ff5d73"/></svg></button>
+    <button id="loop" aria-pressed="false" title="Repeat the selected 2 bars">Loop</button><button id="keys" aria-pressed="false" title="Play and record notes with your computer keyboard">Keys</button><span id="time">1.1.1</span>
+  </div>
+  <div class="row end"><label class="num">Volume <input id="mv" type="range" min="0" max="1" step=".01"></label><div id="meter" role="img" aria-label="Output level"><i></i></div></div>
+</header>
+<main>
+  <section id="work" aria-label="Song">
+    <div id="tl"><div id="tin"></div></div>
+    <div id="panel"><div id="tools"></div><div id="body"></div></div>
+  </section>
+  <section id="lib" aria-label="Sounds">
+    <div class="top"><select id="pack" aria-label="Sound pack"></select><input id="q" type="search" placeholder="Search sounds" aria-label="Search sounds"><div class="seg" id="kinds"><button data-kind="">All</button><button data-kind="chop">Loops</button><button data-kind="hit">Hits</button><button data-kind="keys">Notes</button></div><span class="hint" id="swaph">Drag a sound onto a track to replace it, or below the tracks to add one.</span></div>
+    <div id="list"></div>
+    <div class="bot"><button id="imp" class="on">Add a pack or sounds</button><button id="get">Find free packs</button><button id="mic" hidden>Record a sound</button><span class="hint" id="impmsg">Drop a .zip, WAV or MP3 anywhere.</span><input id="files" type="file" multiple accept=".zip,audio/*,.wav,.mp3,.aif,.aiff,.flac,.ogg,.m4a" hidden></div>
+  </section>
+</main>
+<section id="kb" aria-label="Keyboard notes" hidden></section>
+<footer id="tabs"><button data-t="edit">Editor</button><button data-t="sound">Instrument</button><button data-t="fx">Effects</button><button data-t="master">Master</button><button id="libb" class="push">Sounds</button><button id="keysb">Shortcuts</button></footer>
+<dialog id="dlg"></dialog>
+<div id="toast" role="status"></div>
+
+<script src="vendor/jszip.min.js"></script>
+<script src="crate.js"></script>
+</body>
+</html>

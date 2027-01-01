@@ -1,0 +1,82 @@
+{
+  "name": "crate-beat-maker",
+  "productName": "Crate",
+  "version": "1.0.0",
+  "description": "A free beat maker that runs on your own computer",
+  "author": "Killinwraith",
+  "license": "MIT",
+  "private": true,
+  "homepage": "https://github.com/Killinwraith/CrateBeatMaker",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Killinwraith/CrateBeatMaker.git"
+  },
+  "main": "src/main.js",
+  "scripts": {
+    "start": "electron .",
+    "test": "electron . --smoke-test",
+    "dist": "electron-builder --publish never"
+  },
+  "build": {
+    "appId": "com.killinwraith.crate",
+    "productName": "Crate",
+    "copyright": "Copyright © 2026 Killinwraith",
+    "files": [
+      "app/**",
+      "src/**",
+      "LICENSE",
+      "package.json"
+    ],
+    "directories": {
+      "buildResources": "build",
+      "output": "dist"
+    },
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "artifactName": "Crate-${version}-Windows-Setup.${ext}"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true
+    },
+    "mac": {
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "universal"
+          ]
+        }
+      ],
+      "artifactName": "Crate-${version}-Mac.${ext}",
+      "category": "public.app-category.music",
+      "identity": "-",
+      "hardenedRuntime": false,
+      "gatekeeperAssess": false,
+      "extendInfo": {
+        "NSMicrophoneUsageDescription": "Crate uses the microphone only when you press Record a sound."
+      }
+    },
+    "linux": {
+      "target": [
+        "AppImage"
+      ],
+      "category": "AudioVideo",
+      "artifactName": "Crate-${version}-Linux.${ext}"
+    }
+  },
+  "devDependencies": {
+    "electron": "45.8.3",
+    "electron-builder": "26.18.0"
+  }
+}

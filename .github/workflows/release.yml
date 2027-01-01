@@ -1,0 +1,78 @@
+name: Build and release
+
+# Push a tag such as v1.0.1 to publish a release. Run it by hand to build and test without publishing.
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {os: windows-latest, name: Windows, args: --win, file: 'dist/*.exe'}
+          - {os: macos-latest, name: Mac, args: --mac, file: 'dist/*.dmg'}
+    name: ${{ matrix.name }} installer
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - name: Check the tag matches package.json
+        if: github.ref_type == 'tag'
+        shell: bash
+        run: test "$GITHUB_REF_NAME" = "v$(node -p "require('./package.json').version")"
+      - run: npm ci
+      - run: npm run dist -- ${{ matrix.args }}
+
+      - name: Install it and run the self-test (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $setup = (Get-ChildItem dist/*Setup.exe)[0].FullName
+          Start-Process $setup -ArgumentList '/S' -Wait
+          $exe = Get-ChildItem "$env:LOCALAPPDATA\Programs" -Recurse -Filter Crate.exe | Select-Object -First 1
+          if (-not $exe) { throw 'Crate was not installed' }
+          $env:CRATE_TEST_LOG = "$env:RUNNER_TEMP\crate.log"
+          $run = Start-Process $exe.FullName -ArgumentList '--smoke-test' -Wait -PassThru
+          if (Test-Path $env:CRATE_TEST_LOG) { Get-Content $env:CRATE_TEST_LOG }
+          if ($run.ExitCode -ne 0) { throw "Self-test failed with code $($run.ExitCode)" }
+
+      - name: Install it and run the self-test (Mac)
+        if: runner.os == 'macOS'
+        run: |
+          hdiutil attach dist/*.dmg -mountpoint "$RUNNER_TEMP/crate-dmg" -nobrowse
+          cp -R "$RUNNER_TEMP/crate-dmg/Crate.app" /Applications/
+          hdiutil detach "$RUNNER_TEMP/crate-dmg"
+          codesign --verify --deep --strict /Applications/Crate.app
+          lipo -archs /Applications/Crate.app/Contents/MacOS/Crate
+          /Applications/Crate.app/Contents/MacOS/Crate --smoke-test
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: ${{ matrix.name }}
+          path: ${{ matrix.file }}
+          if-no-files-found: error
+
+  release:
+    if: github.ref_type == 'tag'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          path: files
+          merge-multiple: true
+      - run: gh release create "$GITHUB_REF_NAME" files/* --repo "$GITHUB_REPOSITORY" --title "Crate ${GITHUB_REF_NAME#v}" --generate-notes
+        env:
+          GH_TOKEN: ${{ github.token }}
