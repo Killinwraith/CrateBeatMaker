@@ -89,7 +89,7 @@ npm start
 ### Publish a new version
 
 1. Change `version` in `package.json`, then run `npm install` to update the lock file.
-2. Commit, then push a matching tag: `git tag v1.0.1 && git push origin main v1.0.1`.
+2. Commit, then push a matching tag: `git tag v1.0.1 && git push origin main v1.0.1`. You can also make the tag on GitHub under **Releases > Draft a new release**.
 
 GitHub builds both installers, installs and tests each one, and adds them to the Releases page only if every test passes.
 
